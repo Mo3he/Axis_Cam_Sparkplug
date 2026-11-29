@@ -12,6 +12,8 @@ industrial IoT platforms (Ignition, Honeywell EBI, Cirrus Link and other
 Sparkplug hosts) discover its metrics and receive changes without a gateway in
 between.
 
+**[Visit the Homepage](https://mo3he.github.io/Axis_Cam_Sparkplug/)**
+
 > **Disclaimer:** Independent, community-developed ACAP package. Not an official
 > Axis product and not affiliated with, endorsed by, or supported by Axis
 > Communications AB. Use at your own risk.
