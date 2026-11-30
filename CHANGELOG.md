@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Starts on AXIS OS 11.11 again: the app used an event API that only exists
+  from AXIS OS 12 and stopped at start with "undefined symbol". On OS 11 it now
+  falls back to the older API.
+
 ## 0.1.0
 
 - First beta: Sparkplug B edge node (Sparkplug 3.0 and B 2.2) with metrics
