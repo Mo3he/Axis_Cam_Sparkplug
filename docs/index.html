@@ -297,7 +297,7 @@
           <div class="feature-card"><div class="icon" aria-hidden="true">↔️</div><h3>Typed host writes</h3><p>Configured writable metrics emit camera events rather than directly changing hardware.</p></div>
           <div class="feature-card"><div class="icon" aria-hidden="true">📶</div><h3>Buffer brief outages</h3><p>Retain the most recent 256 changes while the broker or host is unavailable.</p></div>
           <div class="feature-card"><div class="icon" aria-hidden="true">🔒</div><h3>Disabled by default</h3><p>Configure a broker and enable the edge node when ready.</p></div>
-          <div class="feature-card"><div class="icon" aria-hidden="true">🧪</div><h3>Beta release</h3><p>AARCH64 has been tested; ARMv7 is built but not device-tested.</p></div>
+          <div class="feature-card"><div class="icon" aria-hidden="true">🧪</div><h3>Beta release</h3><p>AARCH64 and ARMv7 have both been tested on devices.</p></div>
         </div>
       </div>
     </section>
@@ -317,7 +317,7 @@
           </div>
           <table class="compat">
             <tr><th>AXIS OS</th><td>11.11 to 13</td></tr>
-            <tr><th>Processor</th><td>AARCH64 tested on 12.11 &middot; ARMv7 built, not device-tested</td></tr>
+            <tr><th>Processor</th><td>AARCH64 and ARMv7, tested on AXIS OS 11.11, 12.11 and 13.0</td></tr>
             <tr><th>Status</th><td>Beta</td></tr>
           </table>
           <p class="arch-help">Check your device's processor and AXIS OS against the compatibility information above before installing.</p>
@@ -349,7 +349,7 @@
         <div class="faq">
           <details><summary>Is MQTT traffic encrypted?</summary><p>TLS must be configured for encryption. Without TLS, credentials and data can be sent in cleartext.</p></details>
           <details><summary>Can the host directly control the camera?</summary><p>Writable metrics emit configured events; they do not directly control camera hardware.</p></details>
-          <details><summary>Is this a stable release?</summary><p>The current release is beta. ARMv7 is built but not yet verified on a device.</p></details>
+          <details><summary>Is this a stable release?</summary><p>The current release is beta. It has passed device tests on AXIS OS 11.11, 12.11 and 13.0, on both AARCH64 and ARMv7.</p></details>
         </div>
       </div>
     </section>
