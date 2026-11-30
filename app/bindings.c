@@ -350,6 +350,58 @@ void bindings_start(const MetricsConfig *metrics) {
             seed_start(i);
 }
 
+/* AXIS OS 11.11 lacks ax_event_handler_unsubscribe_and_notify(), and a
+ * strong reference would stop the app from starting there (undefined
+ * symbol). Without it, the blocking ax_event_handler_unsubscribe() runs on a
+ * worker thread while the main loop keeps running, which it needs to
+ * finish; the callback then runs on the main loop as with the newer API. */
+#pragma weak ax_event_handler_unsubscribe_and_notify
+
+typedef struct {
+    AXEventHandler *handler;
+    guint subscription;
+    AXUnsubscribeCompleteCallback callback;
+    gpointer user_data;
+} LegacyUnsubscribe;
+
+static void legacy_unsubscribe_worker(GTask *task, gpointer source, gpointer data, GCancellable *cancellable) {
+    (void)source;
+    (void)cancellable;
+    LegacyUnsubscribe *request = data;
+    GError *error = NULL;
+    if (ax_event_handler_unsubscribe(request->handler, request->subscription, &error))
+        g_task_return_boolean(task, TRUE);
+    else if (error)
+        g_task_return_error(task, error);
+    else
+        g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_FAILED, "unsubscribe failed");
+}
+
+static void legacy_unsubscribe_done(GObject *source, GAsyncResult *result, gpointer user_data) {
+    (void)source;
+    (void)user_data;
+    LegacyUnsubscribe *request = g_task_get_task_data(G_TASK(result));
+    GError *error = NULL;
+    g_task_propagate_boolean(G_TASK(result), &error);
+    request->callback(request->subscription, request->user_data, error);
+}
+
+static gboolean unsubscribe_and_notify(AXEventHandler *events, guint subscription,
+                                       AXUnsubscribeCompleteCallback callback, gpointer user_data, GError **error) {
+    if (ax_event_handler_unsubscribe_and_notify)
+        return ax_event_handler_unsubscribe_and_notify(events, subscription, callback, user_data, error);
+    LegacyUnsubscribe *request = g_new(LegacyUnsubscribe, 1);
+    request->handler = events;
+    request->subscription = subscription;
+    request->callback = callback;
+    request->user_data = user_data;
+    GTask *task = g_task_new(NULL, NULL, legacy_unsubscribe_done, NULL);
+    g_task_set_task_data(task, request, g_free);
+    g_task_run_in_thread(task, legacy_unsubscribe_worker);
+    g_object_unref(task);
+    return TRUE;
+}
+
 static void on_unsubscribed(guint subscription, gpointer user_data, GError *error) {
     (void)subscription;
     if (error) {
@@ -368,8 +420,7 @@ static void unsubscribe(BindingState *state) {
     if (!token)
         return;
     token->active = false;
-    if (!ax_event_handler_unsubscribe_and_notify(event_handler, state->subscription, on_unsubscribed, token,
-                                                 &error)) {
+    if (!unsubscribe_and_notify(event_handler, state->subscription, on_unsubscribed, token, &error)) {
         /* The subscription may still deliver events: keep the inactive
          * token rather than free it. */
         syslog(LOG_WARNING, "unsubscribing from an event failed: %s", error ? error->message : "unknown error");
