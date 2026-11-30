@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 - 2026-11-30
 
+- Release 0.1.1.
 - Starts on AXIS OS 11.11 again: the app used an event API that only exists
   from AXIS OS 12 and stopped at start with "undefined symbol". On OS 11 it now
   falls back to the older API.
