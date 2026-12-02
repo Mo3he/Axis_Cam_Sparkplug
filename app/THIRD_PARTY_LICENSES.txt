@@ -4,7 +4,7 @@ The Sparkplug Edge Node app code is licensed under the BSD 3-Clause License
 (see LICENSE). The app binary also contains the following third-party
 software, used under the license below.
 
-1. cJSON 1.7.18, https://github.com/DaveGamble/cJSON
+1. cJSON 1.7.19, https://github.com/DaveGamble/cJSON
    MIT license (below).
 
 The app links dynamically to libraries provided by AXIS OS (GLib, OpenSSL,
