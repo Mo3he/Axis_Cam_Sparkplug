@@ -17,8 +17,12 @@ COPY LICENSE /opt/app/LICENSE
 WORKDIR /opt/app
 RUN sed -i "s/\"BUILDARCH\"/\"${ARCH}\"/" manifest.json && \
     find . -name .DS_Store -delete && \
+    # The camera shows only the package's LICENSE, so the third-party
+    # licenses go into it, after the app's own license.
+    { printf '\n\n==== Third-party software in this package ====\n\n'; \
+      cat THIRD_PARTY_LICENSES.txt; } >> LICENSE && rm THIRD_PARTY_LICENSES.txt && \
     . /opt/axis/acapsdk/environment-setup* && \
-    acap-build ./ -a THIRD_PARTY_LICENSES.txt
+    acap-build ./
 
 FROM scratch
 COPY --from=package /opt/app/*.eap /
