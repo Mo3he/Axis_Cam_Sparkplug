@@ -9,13 +9,13 @@ ARG UBUNTU_VERSION=24.04
 ARG SDK_REPO=axisecp
 ARG SDK=acap-native-sdk
 
-FROM ${SDK_REPO}/${SDK}:${SDK_VERSION}-${ARCH}-ubuntu${UBUNTU_VERSION} AS package
+FROM $SDK_REPO/$SDK:$SDK_VERSION-$ARCH-ubuntu$UBUNTU_VERSION AS package
 ARG ARCH
 
 COPY app /opt/app/
 COPY LICENSE /opt/app/LICENSE
 WORKDIR /opt/app
-RUN sed -i "s/\"BUILDARCH\"/\"${ARCH}\"/" manifest.json && \
+RUN sed -i "s/\"BUILDARCH\"/\"$ARCH\"/" manifest.json && \
     find . -name .DS_Store -delete && \
     # The camera shows only the package's LICENSE, so the third-party
     # licenses go into it, after the app's own license.

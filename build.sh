@@ -10,7 +10,7 @@ set -eu
 
 REPO_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 RUNTIME=${RUNTIME:-}
-ARCHES=${ARCHES:-"aarch64 armv7hf"}
+ARCHES=${ARCHES:-'aarch64 armv7hf'}
 
 if [ -z "$RUNTIME" ]; then
 	if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
@@ -20,7 +20,7 @@ if [ -z "$RUNTIME" ]; then
 	elif command -v docker >/dev/null 2>&1; then
 		RUNTIME=docker
 	else
-		echo "Error: neither Docker nor Podman is available" >&2
+		echo 'Error: neither Docker nor Podman is available' >&2
 		exit 1
 	fi
 fi
@@ -30,9 +30,9 @@ mkdir -p "$REPO_ROOT/releases"
 find "$REPO_ROOT/releases" -maxdepth 1 -type f -name '*.eap' ! -name 'signed_*' -delete
 
 for arch in $ARCHES; do
-	tag=$(echo "Sparkplug_Edge-${arch}" | tr '[:upper:]' '[:lower:]')
-	output_dir="$REPO_ROOT/.build/${arch}"
-	echo "==> Building ${arch} with ${RUNTIME}"
+	tag=$(echo "Sparkplug_Edge-$arch" | tr '[:upper:]' '[:lower:]')
+	output_dir="$REPO_ROOT/.build/$arch"
+	echo "==> Building $arch with $RUNTIME"
 	rm -rf "$output_dir"
 	mkdir -p "$output_dir"
 	set -- --build-arg ARCH="$arch"
@@ -40,7 +40,7 @@ for arch in $ARCHES; do
 	container=$($RUNTIME create "$tag")
 	"$RUNTIME" cp "$container:/opt/app/." "$output_dir/"
 	"$RUNTIME" rm "$container" >/dev/null
-	find "$output_dir" -type f -name "*.eap" -exec mv {} "$REPO_ROOT/releases/" \;
+	find "$output_dir" -type f -name '*.eap' -exec mv {} "$REPO_ROOT/releases/" \;
 done
 
 rm -rf "$REPO_ROOT/.build"
