@@ -243,12 +243,6 @@ ARCHES=aarch64 ./build.sh  # a single architecture
 `tests/run.sh` builds and runs the host unit tests for the metric declarations,
 value conversion and the Sparkplug B codec, with AddressSanitizer and UBSan.
 
-### CI
-
-Every push runs the checks and lint. A release is built by running the Build
-workflow manually with a version, which creates a draft release with unsigned
-packages; signed packages are added before it is published.
-
 ## Links
 
 - Releases: <https://github.com/Mo3he/Axis_Cam_Sparkplug/releases>
