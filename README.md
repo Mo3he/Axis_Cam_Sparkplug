@@ -59,7 +59,8 @@ so nothing is published until it is turned on.
 
 The settings page tells when there is a newer version. For that, the browser that
 shows the page (not the camera) asks GitHub for the newest release, at most once a day
-and when you press *Check for updates*.
+and when you press *Check for updates*. GitHub then sees your browser's IP address
+and the camera's address as you typed it (`Origin`, for example `http://192.168.1.50`).
 
 ## Configuration
 
