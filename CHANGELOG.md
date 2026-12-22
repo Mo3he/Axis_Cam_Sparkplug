@@ -6,6 +6,9 @@
   browser of somebody who was logged in to the camera. Changes now need the
   header `X-Sparkplug-Action`, which other websites can't send. Scripts that change
   settings through `api/` must send it too, with any value.
+  The camera's own API can still be misused this way, which Axis
+  [can't change](https://www.axis.com/files/faq/Advisory_Cross-Site_Request_Forgery.pdf):
+  don't open other websites while logged in as an administrator.
 - Update the bundled cJSON to 1.7.19 (hardening fixes from upstream).
 
 ## 0.1.1 - 2026-11-30
