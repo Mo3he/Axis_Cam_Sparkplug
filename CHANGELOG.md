@@ -10,6 +10,10 @@
   [can't change](https://www.axis.com/files/faq/Advisory_Cross-Site_Request_Forgery.pdf):
   don't open other websites while logged in as an administrator.
 - Update the bundled cJSON to 1.7.19 (hardening fixes from upstream).
+- New look for the app's page, like Event Engine and the camera's own pages: a
+  menu on the left, light and dark, and a layout for phones. It opens on Status,
+  with the metrics and their live values, or on Settings while there is no broker
+  or group yet. All settings and functions are the same.
 
 ## 0.1.1 - 2026-11-30
 
