@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Security:** another website could change the app's settings through the
+  browser of somebody who was logged in to the camera. Changes now need the
+  header `X-Sparkplug-Action`, which other websites can't send. Scripts that change
+  settings through `api/` must send it too, with any value.
 - Update the bundled cJSON to 1.7.19 (hardening fixes from upstream).
 
 ## 0.1.1 - 2026-11-30

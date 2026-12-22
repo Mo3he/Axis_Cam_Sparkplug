@@ -505,7 +505,7 @@
       function postJson(path, body) {
         return api(path, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-Sparkplug-Action": "save" },
           body: JSON.stringify(body),
         });
       }

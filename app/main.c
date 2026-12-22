@@ -572,6 +572,21 @@ static void handle_request(GOutputStream *out, const char *request_line, const c
     g_free(route);
 }
 
+/* Required on every POST. HTML forms cannot set custom headers, and a
+ * cross-origin fetch that does needs a CORS preflight, which the camera's web
+ * server rejects, so other sites cannot change settings with an admin's
+ * session. */
+#define ACTION_HEADER "X-Sparkplug-Action"
+
+static gboolean has_action_header(const char *headers, gsize length) {
+    gchar *lower = g_ascii_strdown(headers, (gssize)length);
+    gchar *wanted = g_ascii_strdown("\r\n" ACTION_HEADER ":", -1);
+    gboolean found = strstr(lower, wanted) != NULL;
+    g_free(wanted);
+    g_free(lower);
+    return found;
+}
+
 static gboolean on_request(GSocketService *service, GSocketConnection *connection, GObject *source,
                            gpointer user_data) {
     (void)service;
@@ -609,6 +624,9 @@ static gboolean on_request(GSocketService *service, GSocketConnection *connectio
         send_error(out, "400 Bad Request", "bad request");
     } else if (content_length > 0 && total - header_length < (gsize)content_length) {
         send_error(out, "413 Payload Too Large", "request too large");
+    } else if (g_str_has_prefix(buffer, "POST ") && !has_action_header(buffer, header_length)) {
+        syslog(LOG_WARNING, "rejected POST without %s header", ACTION_HEADER);
+        send_error(out, "403 Forbidden", "missing " ACTION_HEADER " header");
     } else {
         gchar *line_end = strstr(buffer, "\r\n");
         gchar *request_line = g_strndup(buffer, (gsize)(line_end - buffer));
