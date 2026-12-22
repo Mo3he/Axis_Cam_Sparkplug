@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 - 2026-12-22
 
+- Release 0.1.2.
 - **Security:** another website could change the app's settings through the
   browser of somebody who was logged in to the camera. Changes now need the
   header `X-Sparkplug-Action`, which other websites can't send. Scripts that change
