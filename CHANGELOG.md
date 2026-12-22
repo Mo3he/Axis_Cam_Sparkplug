@@ -14,6 +14,9 @@
   menu on the left, light and dark, and a layout for phones. It opens on Status,
   with the metrics and their live values, or on Settings while there is no broker
   or group yet. All settings and functions are the same.
+- The page tells when there is a newer version, with a link to it, and has a
+  *Check for updates* button. The browser asks GitHub at most once a day.
+- The menu can be reduced to its icons, with the button at the left of the header.
 
 ## 0.1.1 - 2026-11-30
 

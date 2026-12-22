@@ -57,6 +57,10 @@ it from **Apps -> Add app** in the device web interface and start it. Then open
 metrics and enable the edge node. The edge node is disabled after installation,
 so nothing is published until it is turned on.
 
+The settings page tells when there is a newer version. For that, the browser that
+shows the page (not the camera) asks GitHub for the newest release, at most once a day
+and when you press *Check for updates*.
+
 ## Configuration
 
 ### Edge node
