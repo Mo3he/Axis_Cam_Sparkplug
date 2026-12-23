@@ -18,6 +18,10 @@
 - The page tells when there is a newer version, with a link to it, and has a
   *Check for updates* button. The browser asks GitHub at most once a day.
 - The menu can be reduced to its icons, with the button at the left of the header.
+- Asked to stop while it was still starting, as right after an update, the app
+  could miss that and stop only after up to 90 seconds. It now stops at once.
+- Stopping the app could take up to 90 seconds, until AXIS OS ended it. It now
+  stops at once.
 
 ## 0.1.1 - 2026-11-30
 

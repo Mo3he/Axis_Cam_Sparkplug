@@ -467,10 +467,3 @@ cJSON *bindings_status(void) {
     }
     return list;
 }
-
-void bindings_cleanup(void) {
-    bindings_stop();
-    if (event_handler)
-        ax_event_handler_free(event_handler);
-    event_handler = NULL;
-}

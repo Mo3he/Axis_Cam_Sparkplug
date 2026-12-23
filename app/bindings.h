@@ -17,6 +17,5 @@ void bindings_start(const MetricsConfig *metrics);
 void bindings_stop(void);
 /* Per-metric status for the settings page. */
 cJSON *bindings_status(void);
-void bindings_cleanup(void);
 
 #endif

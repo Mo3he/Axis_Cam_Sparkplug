@@ -676,15 +676,19 @@ int main(void) {
     EdgeNodeSettings edge;
 
     openlog(APP_NAME, LOG_PID, LOG_USER);
+
+    /* First, before a library installs GLib's signal handler: a stop that arrives
+     * while the app starts (AXIS OS restarts it right after an install) waits for
+     * the main loop. Added later, it was lost, and AXIS OS killed the app after 90 s. */
+    main_loop = g_main_loop_new(NULL, FALSE);
+    g_unix_signal_add(SIGTERM, on_terminate, NULL);
+    g_unix_signal_add(SIGINT, on_terminate, NULL);
+
     load_identity();
     g_mkdir_with_parents(LOCALDATA, 0700);
     Certs_Init(CERTS_DIR);
     load_settings();
     load_metrics();
-
-    main_loop = g_main_loop_new(NULL, FALSE);
-    g_unix_signal_add(SIGTERM, on_terminate, NULL);
-    g_unix_signal_add(SIGINT, on_terminate, NULL);
 
     bindings_init();
     command_events_init();
@@ -701,11 +705,12 @@ int main(void) {
     syslog(LOG_INFO, "%s %s started with %d metrics", APP_NAME, app_version, active_metrics.count);
     g_main_loop_run(main_loop);
 
-    bindings_stop();
+    /* No bindings_stop() and no ax_event_handler_free(): with the main loop
+     * stopped they wait for an answer that never comes, until AXIS OS kills the
+     * app (15 to 90 s). The process ends anyway, and its subscriptions with it. */
     edge_node_cleanup();
     MQTT_Cleanup();
     command_events_cleanup();
-    bindings_cleanup();
     Certs_Cleanup();
     g_main_loop_unref(main_loop);
     closelog();
