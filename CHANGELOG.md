@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- When the broker and the group or node name were changed in one save, the app
+  could send its first message with the new names to the old broker. It now
+  switches the edge node off until the new broker is set.
+
 ## 0.1.2 - 2026-12-22
 
 - Release 0.1.2.

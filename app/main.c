@@ -373,14 +373,21 @@ static void edge_settings(EdgeNodeSettings *out) {
     snprintf(out->primary_host_id, sizeof(out->primary_host_id), "%s", settings.primary_host_id);
 }
 
-/* Edge node identity and broker; the metrics are unchanged. */
-static void apply_settings(void) {
+/* Edge node identity and broker; the metrics are unchanged.
+ * The MQTT thread connects by itself at any moment. When identity and broker
+ * change together, pause switches the edge node off in between: otherwise its
+ * birth with the new group could go to the old broker, or the other way round. */
+static void apply_settings(bool pause) {
     EdgeNodeSettings edge;
     MQTT_Config config;
-    edge_settings(&edge);
+    if (pause) {
+        memset(&edge, 0, sizeof(edge));
+        edge_node_configure(&edge, &active_metrics);
+    }
     mqtt_config(&config);
-    edge_node_configure(&edge, &active_metrics);
     MQTT_Reconfigure(&config);
+    edge_settings(&edge);
+    edge_node_configure(&edge, &active_metrics);
 }
 
 /* Bindings and write events point into active_metrics: the caller stops the
@@ -426,8 +433,14 @@ static bool apply_settings_body(const char *body, char *error, size_t error_size
         snprintf(error, error_size, "could not save the settings");
         return false;
     }
+    EdgeNodeSettings old_edge, edge;
+    MQTT_Config old_config, config;
+    edge_settings(&old_edge);
+    mqtt_config(&old_config);
     settings = next;
-    apply_settings();
+    edge_settings(&edge);
+    mqtt_config(&config);
+    apply_settings(memcmp(&edge, &old_edge, sizeof(edge)) != 0 && memcmp(&config, &old_config, sizeof(config)) != 0);
     return true;
 }
 
@@ -475,7 +488,7 @@ static bool apply_tls_body(const char *body, char *error, size_t error_size) {
     bool ok = Certs_Save(json, error, error_size);
     cJSON_Delete(json);
     if (ok) {
-        apply_settings();
+        apply_settings(false);
         MQTT_TLS_Profile_Changed(TLS_PROFILE);
     }
     return ok;
@@ -562,7 +575,7 @@ static void handle_request(GOutputStream *out, const char *request_line, const c
             send_error(out, "400 Bad Request", error);
     } else if (is_post && g_strcmp0(route, "tls/delete") == 0) {
         Certs_Delete(TLS_PROFILE);
-        apply_settings();
+        apply_settings(false);
         MQTT_TLS_Profile_Changed(TLS_PROFILE);
         send_ok(out);
     } else {

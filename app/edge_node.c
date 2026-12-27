@@ -649,6 +649,7 @@ void edge_node_configure(const EdgeNodeSettings *next, const MetricsConfig *metr
         MQTT_Set_Will(NULL, NULL, 0, 0, 0);
         pthread_mutex_lock(&spb_lock);
         birth_sent = 0;
+        memset(&session, 0, sizeof(session)); /* without a will: the next birth needs a new connection */
         pthread_mutex_unlock(&spb_lock);
         return;
     }
