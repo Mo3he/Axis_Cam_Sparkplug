@@ -411,7 +411,7 @@ bool binding_aoa_scenario(const EventBinding *binding, int *scenario) {
         strcmp(binding->topic[1].name, "ObjectAnalytics") != 0)
         return false;
     if (sscanf(binding->topic[2].name, "Device%dScenario%d%n", &device, &id, &end) != 2 ||
-        binding->topic[2].name[end] != '\0' || id < 1)
+        binding->topic[2].name[end] != '\0')
         return false;
     *scenario = id;
     return true;

@@ -148,6 +148,9 @@ static void test_aoa_occupancy(void) {
     int scenario = 0;
     EventBinding binding = aoa_binding("CameraApplicationPlatform", "Device1Scenario2");
     CHECK(binding_aoa_scenario(&binding, &scenario) && scenario == 2, "AOA scenario not recognised");
+    /* Object Analytics can have scenarios with a negative ID. */
+    binding = aoa_binding("CameraApplicationPlatform", "Device1Scenario-1119631250");
+    CHECK(binding_aoa_scenario(&binding, &scenario) && scenario == -1119631250, "negative scenario ID not recognised");
     binding = aoa_binding("Device", "Device1Scenario2");
     CHECK(!binding_aoa_scenario(&binding, &scenario), "non-AOA topic accepted");
 

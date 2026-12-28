@@ -5,6 +5,11 @@
 - When the broker and the group or node name were changed in one save, the app
   could send its first message with the new names to the old broker. It now
   switches the edge node off until the new broker is set.
+- A metric for an AXIS Object Analytics occupancy scenario with a negative ID got
+  no value at the start, only at the next change of the count. Cameras used with
+  AXIS Camera Station can have scenarios with such IDs.
+- The log now says why there is no count at the start: Object Analytics did not
+  answer (with the HTTP status), or has no count for that scenario.
 
 ## 0.1.2 - 2026-12-22
 

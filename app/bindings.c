@@ -216,7 +216,7 @@ static char *vapix_credentials(void) {
     return credentials;
 }
 
-static char *fetch_occupancy(int scenario) {
+static char *fetch_occupancy(int scenario, bool log_failure) {
     char *credentials = vapix_credentials();
     CURL *curl;
     GString *body;
@@ -252,6 +252,12 @@ static char *fetch_occupancy(int scenario) {
     g_free(credentials);
 
     if (result != CURLE_OK || status != 200) {
+        if (log_failure && result != CURLE_OK)
+            syslog(LOG_WARNING, "Object Analytics did not answer for scenario %d: %s; trying again", scenario,
+                   curl_easy_strerror(result));
+        else if (log_failure)
+            syslog(LOG_WARNING, "Object Analytics did not answer for scenario %d: HTTP %ld; trying again", scenario,
+                   status);
         g_string_free(body, TRUE);
         return NULL;
     }
@@ -286,7 +292,7 @@ static void seed_worker(gpointer data, gpointer user_data) {
     (void)user_data;
     SeedJob *job = data;
     g_free(job->response);
-    job->response = fetch_occupancy(job->scenario);
+    job->response = fetch_occupancy(job->scenario, job->attempt == 0);
     g_idle_add(seed_done, job);
 }
 
@@ -309,6 +315,11 @@ static gboolean seed_done(gpointer user_data) {
                cJSON_GetObjectItemCaseSensitive(response, "error")) {
         /* Object Analytics answered, but not with this count (e.g. not an
          * occupancy scenario): wait for events as usual. */
+        const cJSON *error = cJSON_GetObjectItemCaseSensitive(response, "error");
+        const char *message = cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(error, "message"));
+        syslog(LOG_INFO, "metric '%s': no count from Object Analytics for scenario %d, waiting for its event: %s",
+               state->metric->name, job->scenario,
+               message ? message : "the answer has no such field");
         free_seed(job);
     } else if (++job->attempt < SEED_ATTEMPTS) {
         /* Object Analytics not reachable yet, e.g. still starting. */
